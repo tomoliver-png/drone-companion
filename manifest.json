@@ -1,0 +1,18 @@
+{
+  "name": "Flight Companion",
+  "short_name": "FlightComp",
+  "description": "DJI Mini 5 Pro flight companion app with ND filter calculator, weather, golden hour, and pre-flight checklist.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#534AB7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%23534AB7'/><circle cx='256' cy='256' r='120' fill='none' stroke='white' stroke-width='24'/><circle cx='256' cy='256' r='40' fill='white'/><line x1='256' y1='96' x2='256' y2='416' stroke='white' stroke-width='12'/><line x1='96' y1='256' x2='416' y2='256' stroke='white' stroke-width='12'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flight Companion">
+<meta name="theme-color" content="#534AB7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<title>Flight Companion</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-card: #f5f5f7;
+  --bg-input: #eeeef0;
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --accent: #534AB7;
+  --accent-light: rgba(83, 74, 183, 0.1);
+  --border: #d2d2d7;
+  --green: #34a853;
+  --green-bg: rgba(52, 168, 83, 0.1);
+  --amber: #f5a623;
+  --amber-bg: rgba(245, 166, 35, 0.1);
+  --red: #ea4335;
+  --red-bg: rgba(234, 67, 53, 0.1);
+  --radius: 12px;
+  --tab-height: 56px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a2e;
+    --bg-card: #242442;
+    --bg-input: #2a2a4a;
+    --text: #e8e8ed;
+    --text-secondary: #98989d;
+    --accent: #AFA9EC;
+    --accent-light: rgba(175, 169, 236, 0.12);
+    --border: #3a3a5c;
+    --green: #5cb85c;
+    --green-bg: rgba(92, 184, 92, 0.15);
+    --amber: #f0ad4e;
+    --amber-bg: rgba(240, 173, 78, 0.15);
+    --red: #d9534f;
+    --red-bg: rgba(217, 83, 79, 0.15);
+  }
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--tab-height) + var(--safe-bottom) + 8px);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+header {
+  padding: 16px 20px 8px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 90;
+  border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+header p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  height: calc(var(--tab-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto;
+  min-width: 72px;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-btn.active { color: var(--accent); }
+.tab-btn svg { width: 22px; height: 22px; }
+.tab-panel { display: none; padding: 16px 20px 24px; }
+.tab-panel.active { display: block; }
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.result-card {
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.result-row:last-child { border-bottom: none; }
+.result-label { font-size: 14px; color: var(--text-secondary); }
+.result-value { font-size: 16px; font-weight: 600; }
+.result-value.large { font-size: 28px; font-weight: 700; color: var(--accent); }
+.light-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-input);
+  margin: 12px 0;
+  overflow: hidden;
+}
+.light-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.note.warning {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.note.error {
+  background: var(--red-bg);
+  color: var(--red);
+}
+select, input[type="number"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  width: 100%;
+  font-family: inherit;
+}
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236e6e73'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.form-group { margin-bottom: 14px; }
+.slider-container { margin-bottom: 14px; }
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.slider-value {
+  font-weight: 600;
+  color: var(--text);
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-input);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pill {
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s;
+}
+.pill.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+/* Weather */
+.weather-status {
+  text-align: center;
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.weather-status.go { background: var(--green-bg); }
+.weather-status.caution { background: var(--amber-bg); }
+.weather-status.nogo { background: var(--red-bg); }
+.weather-status .status-label {
+  font-size: 28px;
+  font-weight: 700;
+}
+.weather-status.go .status-label { color: var(--green); }
+.weather-status.caution .status-label { color: var(--amber); }
+.weather-status.nogo .status-label { color: var(--red); }
+.weather-status .status-reason { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.weather-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.weather-item {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 14px;
+  text-align: center;
+}
+.weather-item .wi-value { font-size: 22px; font-weight: 700; }
+.weather-item .wi-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  margin-top: 12px;
+}
+.btn:active { opacity: 0.85; }
+.btn-secondary {
+  background: var(--bg-input);
+  color: var(--text);
+}
+/* Golden Hour */
+.sun-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.sun-event {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sun-event:last-child { border-bottom: none; }
+.sun-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 14px;
+  flex-shrink: 0;
+}
+.sun-dot.dawn { background: #7a6fbb; }
+.sun-dot.rise { background: #f5a623; }
+.sun-dot.golden { background: #f7c948; }
+.sun-dot.noon { background: #f5a623; }
+.sun-dot.dusk { background: #7a6fbb; }
+.sun-event-name { flex: 1; font-size: 15px; }
+.sun-event-time { font-size: 15px; font-weight: 600; }
+.countdown-card {
+  text-align: center;
+  padding: 24px 16px;
+  background: var(--accent-light);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.countdown-label { font-size: 13px; color: var(--text-secondary); }
+.countdown-value { font-size: 32px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+/* Checklist */
+.progress-bar-container {
+  background: var(--bg-input);
+  border-radius: 6px;
+  height: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 6px;
+  transition: width 0.3s;
+}
+.progress-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  text-align: right;
+}
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  gap: 12px;
+}
+.checklist-item:last-child { border-bottom: none; }
+.check-box {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  margin-top: 1px;
+}
+.checklist-item.done .check-box {
+  background: var(--green);
+  border-color: var(--green);
+}
+.checklist-item.done .check-box::after {
+  content: '';
+  width: 6px; height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+.checklist-item.done .check-text {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+.check-text { font-size: 15px; line-height: 1.4; }
+/* Reference tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+td { color: var(--text); }
+/* Modes */
+.mode-section { margin-bottom: 20px; }
+.mode-section-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+}
+.mode-item {
+  margin-bottom: 10px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.mode-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.mode-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+/* Tips */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.tip-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.tip-header {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tip-title { font-size: 15px; font-weight: 600; flex: 1; padding-right: 12px; }
+.tip-chevron {
+  width: 20px; height: 20px;
+  color: var(--text-secondary);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.tip-card.open .tip-chevron { transform: rotate(180deg); }
+.tip-body {
+  display: none;
+  padding: 0 16px 14px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.tip-card.open .tip-body { display: block; }
+.tip-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent-light);
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.gps-note {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-secondary);
+}
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 28px 0 24px;
+}
+.swap-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.swap-auto-label {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--accent);
+}
+.swap-result-big {
+  text-align: center;
+  padding: 20px 16px;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+.swap-result-big .swap-action {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.swap-result-big .swap-filter {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.swap-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.swap-detail-row:last-child { border-bottom: none; }
+.swap-detail-label { color: var(--text-secondary); }
+.swap-detail-value { font-weight: 600; }
+.settings-summary {
+  margin-top: 12px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.settings-summary .card-title { margin-bottom: 8px; }
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-name { color: var(--text-secondary); }
+.setting-val { font-weight: 600; }
+.flag {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.flag-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+.flag.suggest { background: var(--accent-light); color: var(--accent); }
+.flag.suggest .flag-icon { background: var(--accent); color: #fff; }
+.flag.warn { background: var(--amber-bg); color: var(--amber); }
+.flag.warn .flag-icon { background: var(--amber); color: #fff; }
+.flag.good { background: var(--green-bg); color: var(--green); }
+.flag.good .flag-icon { background: var(--green); color: #fff; }
+.result-reduction-explain {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.hl-planner {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.hl-planner .card-title { margin-bottom: 12px; }
+.hl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.hl-cell {
+  background: var(--bg-input);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.hl-cell-val { font-size: 20px; font-weight: 700; color: var(--accent); }
+.hl-cell-label { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.hl-table { margin-top: 4px; }
+.hl-table td { font-size: 14px; }
+.hl-table th { font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flight Companion</h1>
+  <p>DJI Mini 5 Pro -- f/1.8 fixed aperture</p>
+</header>
+
+<!-- Tab Panels -->
+<div id="panel-nd" class="tab-panel active">
+  <div class="card">
+    <div class="card-title">Shooting Mode</div>
+    <div class="pill-group" id="nd-mode-pills">
+      <button class="pill active" data-mode="video">Video</button>
+      <button class="pill" data-mode="slowmo">Slow Motion</button>
+      <button class="pill" data-mode="photo">Photo</button>
+      <button class="pill" data-mode="hyperlapse">Hyperlapse</button>
+      <button class="pill" data-mode="longexp">Long Exposure</button>
+      <button class="pill" data-mode="pano">Panorama</button>
+    </div>
+  </div>
+
+  <div id="nd-options" class="card">
+    <div id="nd-video-opts">
+      <div class="form-group">
+        <label>Frame Rate</label>
+        <div class="pill-group" id="nd-fps-pills">
+          <button class="pill active" data-fps="24">24fps</button>
+          <button class="pill" data-fps="25">25fps</button>
+          <button class="pill" data-fps="30">30fps</button>
+          <button class="pill" data-fps="50">50fps</button>
+          <button class="pill" data-fps="60">60fps</button>
+        </div>
+      </div>
+    </div>
+    <div id="nd-slowmo-opts" style="display:none">
+      <div class="form-group">
+        <label>Slow Motion Mode</label>
+        <div class="pill-group" id="nd-slowmo-pills">
+          <button class="pill active" data-fps="100">4K/100fps</button>
+          <button class="pill" data-fps="120">4K/120fps</button>
+        </div>
+      </div>
+    </div>
+    <div id="nd-photo-opts" style="display:none">
+      <div class="form-group">
+        <label>Target Shutter Speed</label>
+        <div class="pill-group" id="nd-photo-pills">
+          <button class="pill active" data-shutter="0.01">1/100</button>
+          <button class="pill" data-shutter="0.005">1/200</button>
+          <button class="pill" data-shutter="0.002">1/500</button>
+          <button class="pill" data-shutter="0.001">1/1000</button>
+          <button class="pill" data-shutter="0.0005">1/2000</button>
+        </div>
+      </div>
+    </div>
+    <div id="nd-hyper-opts" style="display:none">
+      <div class="form-group">
+        <label>Interval</label>
+        <div class="pill-group" id="nd-hyper-pills">
+          <button class="pill active" data-interval="2">2s</button>
+          <button class="pill" data-interval="3">3s</button>
+          <button class="pill" data-interval="5">5s</button>
+          <button class="pill" data-interval="10">10s</button>
+          <button class="pill" data-interval="15">15s</button>
+        </div>
+      </div>
+    </div>
+    <div id="nd-longexp-opts" style="display:none">
+      <div class="form-group">
+        <label>Target Shutter Speed</label>
+        <div class="pill-group" id="nd-longexp-pills">
+          <button class="pill active" data-shutter="1">1s</button>
+          <button class="pill" data-shutter="2">2s</button>
+        </div>
+      </div>
+    </div>
+    <div id="nd-pano-opts" style="display:none">
+      <div class="note">Panorama uses auto exposure. The camera adjusts settings per frame for optimal results. An ND filter is generally not needed unless shooting in very bright conditions and you want a specific look.</div>
+    </div>
+
+    <div id="nd-profile-group" class="form-group" style="margin-top:14px">
+      <label>Colour Profile</label>
+      <div class="pill-group" id="nd-profile-pills">
+        <button class="pill active" data-profile="normal">Normal</button>
+        <button class="pill" data-profile="dlogm">D-Log M</button>
+        <button class="pill" data-profile="hlg">HLG</button>
+      </div>
+    </div>
+
+    <div id="nd-res-group" class="form-group">
+      <label>Resolution (affects ISO ceiling in Normal)</label>
+      <div class="pill-group" id="nd-res-pills">
+        <button class="pill active" data-res="12">12MP / Video</button>
+        <button class="pill" data-res="50">50MP Photo</button>
+      </div>
+    </div>
+
+    <div id="nd-wb-group" class="form-group" style="margin-top:14px">
+      <label>White Balance</label>
+      <div class="pill-group" id="nd-wb-pills">
+        <button class="pill" data-wb="4000">4000K</button>
+        <button class="pill" data-wb="4500">4500K</button>
+        <button class="pill" data-wb="5000">5000K</button>
+        <button class="pill active" data-wb="5500">5500K</button>
+        <button class="pill" data-wb="6000">6000K</button>
+        <button class="pill" data-wb="6500">6500K</button>
+        <button class="pill" data-wb="auto">Auto</button>
+      </div>
+    </div>
+
+    <div id="nd-scene-group" class="form-group" style="margin-top:14px">
+      <label>Scene / Subject</label>
+      <div class="pill-group" id="nd-scene-pills">
+        <button class="pill active" data-scene="general">General</button>
+        <button class="pill" data-scene="landscape">Landscape</button>
+        <button class="pill" data-scene="action">Action / Sport</button>
+        <button class="pill" data-scene="water">Water / Waves</button>
+        <button class="pill" data-scene="architecture">Architecture</button>
+        <button class="pill" data-scene="sunset">Sunset / Sunrise</button>
+        <button class="pill" data-scene="night">Low Light</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="slider-container">
+      <div class="slider-label">
+        <span>Lighting Conditions</span>
+        <span class="slider-value" id="ev-label">Sunny (EV 14)</span>
+      </div>
+      <input type="range" id="ev-slider" min="0" max="6" step="1" value="4">
+    </div>
+  </div>
+
+  <div id="nd-result"></div>
+
+  <div class="section-divider"></div>
+
+  <div class="section-title" style="margin-bottom:4px">Quick ND Swap</div>
+  <p class="swap-subtitle">Already flying in auto exposure? Enter your current shutter and get the right ND.</p>
+
+  <div class="card">
+    <div class="form-group">
+      <label>Current Shutter (from DJI Fly screen)</label>
+      <div class="pill-group" id="swap-current-pills">
+        <button class="pill" data-shutter="0.0005">1/2000</button>
+        <button class="pill" data-shutter="0.001">1/1000</button>
+        <button class="pill active" data-shutter="0.002">1/500</button>
+        <button class="pill" data-shutter="0.004">1/250</button>
+        <button class="pill" data-shutter="0.008">1/125</button>
+        <button class="pill" data-shutter="0.0167">1/60</button>
+        <button class="pill" data-shutter="0.0333">1/30</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Target Shutter <span class="swap-auto-label" id="swap-target-auto"></span></label>
+      <div class="pill-group" id="swap-target-pills">
+        <button class="pill" data-shutter="0.02">1/50</button>
+        <button class="pill" data-shutter="0.0167">1/60</button>
+        <button class="pill" data-shutter="0.01">1/100</button>
+        <button class="pill" data-shutter="0.008">1/125</button>
+        <button class="pill" data-shutter="0.005">1/200</button>
+        <button class="pill" data-shutter="0.004">1/250</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Current ND Filter Mounted</label>
+      <div class="pill-group" id="swap-nd-pills">
+        <button class="pill active" data-stops="0">None</button>
+        <button class="pill" data-stops="3">ND8</button>
+        <button class="pill" data-stops="4">ND16</button>
+        <button class="pill" data-stops="5">ND32</button>
+        <button class="pill" data-stops="6">ND64</button>
+        <button class="pill" data-stops="7">ND128</button>
+        <button class="pill" data-stops="8">ND256</button>
+        <button class="pill" data-stops="9">ND512</button>
+        <button class="pill" data-stops="10">ND1000</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="swap-result"></div>
+</div>
+
+<div id="panel-modes" class="tab-panel">
+  <div class="section-title">Shooting Modes</div>
+
+  <div class="mode-section">
+    <div class="mode-section-title">Video</div>
+    <div class="mode-item">
+      <div class="mode-name">Normal Video</div>
+      <div class="mode-detail">4K up to 60fps, 10-bit colour in all profiles (Normal, D-Log M, HLG). Full manual control over shutter, ISO, and white balance. Use D-Log M for maximum dynamic range in post-production.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">Slow Motion</div>
+      <div class="mode-detail">4K/100fps and 4K/120fps. Plays back at the chosen frame rate for real-time slow motion. Best for action shots, water, and wildlife. Higher ISO noise at 120fps due to faster required shutter.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">Vertical Video</div>
+      <div class="mode-detail">Gimbal rotates 90 degrees for portrait orientation. Ideal for social media content. Same quality settings as normal video. Enable in camera settings before flight.</div>
+    </div>
+  </div>
+
+  <div class="mode-section">
+    <div class="mode-section-title">Photo</div>
+    <div class="mode-item">
+      <div class="mode-name">Single Shot</div>
+      <div class="mode-detail">12MP native sensor or 50MP quad-Bayer mode. 12MP is sharper pixel-for-pixel. Use 50MP only for large prints or heavy crops. Shoot RAW+JPEG for flexibility.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">AEB (Auto Exposure Bracketing)</div>
+      <div class="mode-detail">3/5/7 frames at 12MP, 3/5 frames at 50MP. 0.7 EV steps between frames. Use for HDR merging in post. Best on tripod or in very calm conditions.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">Burst</div>
+      <div class="mode-detail">3/5/7 frames at 12MP, 3/5 frames at 50MP. Rapid-fire capture for fast-moving subjects. Pick the sharpest frame afterwards.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">Timed</div>
+      <div class="mode-detail">Auto-capture at intervals from 2 to 60 seconds. Useful for self-timer, group shots, or simple time-lapse frame capture without Hyperlapse processing.</div>
+    </div>
+  </div>
+
+  <div class="mode-section">
+    <div class="mode-section-title">Intelligent Modes</div>
+    <div class="mode-item">
+      <div class="mode-name">QuickShots</div>
+      <div class="mode-detail">Dronie, Rocket, Circle, Helix, Boomerang, Asteroid. Automated cinematic movements with a single tap. Note: obstacle avoidance is OFF during all QuickShots. Always check surroundings before starting.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">MasterShots</div>
+      <div class="mode-detail">Portrait, Close-up, Landscape templates. Automatically combines multiple manoeuvres into an edited clip. Good for quick social content.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">Hyperlapse</div>
+      <div class="mode-detail">Free: manual flight path. Circle: orbits a subject. Course Lock: fixed heading while flying freely. Waypoint: the most powerful mode, stores and replays precise mission paths. Waypoint missions can be repeated across sessions for consistent results.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">Panorama</div>
+      <div class="mode-detail">Sphere (360 degrees), 180 degrees, Wide-angle (9 photos stitched), Vertical, and Free mode. Camera uses auto exposure per frame. Avoid strong wind for best stitching results.</div>
+    </div>
+    <div class="mode-item">
+      <div class="mode-name">FocusTrack</div>
+      <div class="mode-detail">ActiveTrack 360 degrees: follows a subject with Standard and Cycling sub-modes. Spotlight: keeps subject framed while you fly manually. Point of Interest: automated orbit around a fixed point with adjustable radius and speed.</div>
+    </div>
+  </div>
+</div>
+
+<div id="panel-tips" class="tab-panel">
+  <div class="section-title">Pro Tips</div>
+  <div class="filter-bar" id="tips-filter">
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="video">Video</button>
+    <button class="pill" data-filter="photo">Photo</button>
+    <button class="pill" data-filter="hyperlapse">Hyperlapse</button>
+  </div>
+  <div id="tips-list"></div>
+</div>
+
+<div id="panel-weather" class="tab-panel">
+  <div class="section-title">Weather Check</div>
+  <div id="weather-content">
+    <div class="gps-note" id="weather-loading">
+      <p>Tap below to fetch weather for your current location.</p>
+      <button class="btn" id="weather-btn" onclick="fetchWeather()">Get Weather</button>
+    </div>
+  </div>
+</div>
+
+<div id="panel-golden" class="tab-panel">
+  <div class="section-title">Golden Hour</div>
+  <div id="golden-content">
+    <div class="gps-note" id="golden-loading">
+      <p>Tap below to calculate sun times for your location.</p>
+      <button class="btn" id="golden-btn" onclick="calcGoldenHour()">Calculate</button>
+    </div>
+  </div>
+</div>
+
+<div id="panel-checklist" class="tab-panel">
+  <div class="section-title">Pre-Flight Checklist</div>
+  <div class="progress-text" id="cl-progress-text">0 / 17</div>
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="cl-progress-bar" style="width:0%"></div>
+  </div>
+  <div id="checklist-items"></div>
+  <button class="btn btn-secondary" onclick="resetChecklist()" style="margin-top:16px">Reset Checklist</button>
+</div>
+
+<div id="panel-ref" class="tab-panel">
+  <div class="section-title">Reference</div>
+
+  <div class="card">
+    <div class="card-title">ND Filter Quick Reference</div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Scenario</th><th>ND</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Sunny, 24fps video</td><td>ND64</td><td>1/50s shutter, ISO 100</td></tr>
+        <tr><td>Sunny, 30fps video</td><td>ND64</td><td>1/60s shutter, ISO 100</td></tr>
+        <tr><td>Sunny, 60fps video</td><td>ND32</td><td>1/120s shutter, ISO 100</td></tr>
+        <tr><td>Overcast, 24fps video</td><td>ND16</td><td>1/50s shutter, ISO 100</td></tr>
+        <tr><td>Overcast, 30fps video</td><td>ND16</td><td>1/60s shutter, ISO 100</td></tr>
+        <tr><td>Golden hour, 24fps</td><td>ND8</td><td>May need ISO bump</td></tr>
+        <tr><td>Sunny, slow-mo 100fps</td><td>ND32</td><td>1/200s shutter</td></tr>
+        <tr><td>Sunny, hyperlapse 1s</td><td>ND256</td><td>Bright sun may need ND512</td></tr>
+        <tr><td>Bright sun, long exp 2s</td><td>ND1000</td><td>Maximum reduction</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Camera Specifications</div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Spec</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Sensor</td><td>1/1.3" CMOS, Dual Native ISO</td></tr>
+        <tr><td>Aperture</td><td>f/1.8 fixed</td></tr>
+        <tr><td>Focal Length</td><td>24mm equiv. (48mm Med Tele)</td></tr>
+        <tr><td>ISO (Normal video)</td><td>100 - 12,800</td></tr>
+        <tr><td>ISO (Normal 12MP photo)</td><td>100 - 6,400</td></tr>
+        <tr><td>ISO (Normal 50MP photo)</td><td>100 - 3,200</td></tr>
+        <tr><td>ISO (D-Log M / HLG)</td><td>100 - 3,200</td></tr>
+        <tr><td>Shutter Range</td><td>1/16000s to 2s</td></tr>
+        <tr><td>Max Video</td><td>4K/60fps 10-bit, 4K/120fps</td></tr>
+        <tr><td>Storage</td><td>microSD (UHS-I V30+)</td></tr>
+        <tr><td>Max Wind Speed</td><td>24 mph (10.7 m/s)</td></tr>
+        <tr><td>Flight Time</td><td>Up to 34 min</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recommended Base Settings</div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Setting</th><th>Recommended</th></tr></thead>
+      <tbody>
+        <tr><td>Sharpness</td><td>-1 or -2</td></tr>
+        <tr><td>Noise Reduction</td><td>0 (or -2 in D-Log M)</td></tr>
+        <tr><td>White Balance</td><td>Manual, 5500K sunny default</td></tr>
+        <tr><td>Gimbal Speed</td><td>11-12 (Cine mode)</td></tr>
+        <tr><td>Obstacle Avoidance</td><td>Bypass (default)</td></tr>
+        <tr><td>File Format</td><td>RAW + JPEG</td></tr>
+        <tr><td>Resolution</td><td>4K/60fps (versatile default)</td></tr>
+        <tr><td>Colour Profile</td><td>D-Log M for grading, Normal for quick use</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="nd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+    ND Filter
+  </button>
+  <button class="tab-btn" data-tab="modes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M3 9h18M3 15h18"/></svg>
+    Modes
+  </button>
+  <button class="tab-btn" data-tab="tips">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a7 7 0 014 12.7V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.3A7 7 0 0112 2z"/><path d="M10 21h4"/></svg>
+    Tips
+  </button>
+  <button class="tab-btn" data-tab="weather">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.34 14.66A8 8 0 1118 6M6 10a6 6 0 000 12h12"/></svg>
+    Weather
+  </button>
+  <button class="tab-btn" data-tab="golden">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    Golden Hr
+  </button>
+  <button class="tab-btn" data-tab="checklist">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+    Checklist
+  </button>
+  <button class="tab-btn" data-tab="ref">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+    Reference
+  </button>
+</nav>
+
+<script>
+/* ==== TABS ==== */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.tab-panel');
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ==== PILL HELPERS ==== */
+function setupPills(containerId, callback) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      container.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      if (callback) callback();
+    });
+  });
+}
+function getActivePill(containerId) {
+  const el = document.querySelector('#' + containerId + ' .pill.active');
+  return el ? el.dataset : {};
+}
+
+/* ==== ND FILTER CALCULATOR ==== */
+const ND_FILTERS = [0, 3, 4, 5, 6, 7, 8, 9, 10]; // stops: none, ND8, ND16, ND32, ND64, ND128, ND256, ND512, ND1000
+const ND_NAMES = ['None', 'ND8', 'ND16', 'ND32', 'ND64', 'ND128', 'ND256', 'ND512', 'ND1000'];
+const EV_LEVELS = [
+  { ev: 4, name: 'Night / Dusk' },
+  { ev: 8, name: 'Golden Hour' },
+  { ev: 10, name: 'Heavy Cloud / Shade' },
+  { ev: 12, name: 'Overcast' },
+  { ev: 13, name: 'Partly Cloudy' },
+  { ev: 14, name: 'Sunny' },
+  { ev: 15.5, name: 'Bright Sun / Snow / Beach' }
+];
+
+const evSlider = document.getElementById('ev-slider');
+const evLabel = document.getElementById('ev-label');
+
+evSlider.addEventListener('input', () => {
+  const lvl = EV_LEVELS[evSlider.value];
+  evLabel.textContent = lvl.name + ' (EV ' + lvl.ev + ')';
+  calcND();
+});
+
+function getISOCeiling() {
+  const profile = getActivePill('nd-profile-pills').profile || 'normal';
+  const res = getActivePill('nd-res-pills').res || '12';
+  const mode = getActivePill('nd-mode-pills').mode || 'video';
+  const isVideo = (mode === 'video' || mode === 'slowmo');
+  if (profile === 'dlogm' || profile === 'hlg') return 3200;
+  if (!isVideo) {
+    if (res === '50') return 3200;
+    return 6400;
+  }
+  return 12800;
+}
+
+function getTargetShutter() {
+  const mode = getActivePill('nd-mode-pills').mode || 'video';
+  if (mode === 'video') {
+    const fps = parseInt(getActivePill('nd-fps-pills').fps || '24');
+    return 1 / (fps * 2);
+  }
+  if (mode === 'slowmo') {
+    const fps = parseInt(getActivePill('nd-slowmo-pills').fps || '100');
+    return 1 / (fps * 2);
+  }
+  if (mode === 'photo') {
+    return parseFloat(getActivePill('nd-photo-pills').shutter || '0.01');
+  }
+  if (mode === 'hyperlapse') {
+    const interval = parseInt(getActivePill('nd-hyper-pills').interval || '2');
+    let maxShutter;
+    if (interval >= 10) maxShutter = 2;
+    else maxShutter = interval / 2;
+    return Math.min(1, maxShutter);
+  }
+  if (mode === 'longexp') {
+    return parseFloat(getActivePill('nd-longexp-pills').shutter || '1');
+  }
+  return null;
+}
+
+function formatShutter(s) {
+  if (s >= 1) return s + 's';
+  const denom = Math.round(1 / s);
+  return '1/' + denom + 's';
+}
+
+function calcND() {
+  const mode = getActivePill('nd-mode-pills').mode || 'video';
+  const resultDiv = document.getElementById('nd-result');
+
+  if (mode === 'pano') {
+    resultDiv.innerHTML = '';
+    return;
+  }
+
+  const targetShutter = getTargetShutter();
+  if (targetShutter === null) { resultDiv.innerHTML = ''; return; }
+
+  const sceneEV = EV_LEVELS[evSlider.value].ev;
+  const aperture = 1.8;
+  const log2 = Math.log2;
+
+  // EV = log2(1/shutter) + 2*log2(aperture) + log2(ISO/100)
+  // At ISO 100: required EV for target shutter = log2(1/targetShutter) + 2*log2(1.8)
+  const evAtISO100 = log2(1 / targetShutter) + 2 * log2(aperture);
+  const stopsNeeded = sceneEV - evAtISO100;
+
+  // Find best ND filter
+  let bestIdx = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < ND_FILTERS.length; i++) {
+    const diff = stopsNeeded - ND_FILTERS[i];
+    if (diff >= 0 && diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  }
+
+  // If no filter reduces enough but we have one close, pick closest that over-reduces
+  if (bestDiff === Infinity) {
+    // Scene is darker than what we need at ISO 100 - might need ISO boost, no ND
+    bestIdx = 0;
+    bestDiff = stopsNeeded;
+  }
+
+  const filterStops = ND_FILTERS[bestIdx];
+  const remainingStops = stopsNeeded - filterStops;
+  const isoNeeded = Math.round(100 * Math.pow(2, -remainingStops));
+  const actualISO = Math.max(100, isoNeeded);
+
+  // If remaining stops is negative, ISO goes below 100 = need stronger filter
+  // Actually, let's find the best filter that doesn't require ISO below 100
+  let finalIdx = bestIdx;
+  let finalISO = actualISO;
+
+  if (remainingStops < 0) {
+    // Over-filtered, we need to raise ISO
+    finalISO = Math.round(100 * Math.pow(2, -remainingStops));
+    finalISO = Math.max(100, finalISO);
+  } else {
+    // Under-filtered or perfect, may need higher ISO
+    finalISO = Math.round(100 * Math.pow(2, remainingStops));
+    finalISO = Math.max(100, finalISO);
+  }
+
+  // Try to find the best filter where ISO stays at 100 or close
+  let chosen = 0;
+  let chosenISO = 100;
+  for (let i = ND_FILTERS.length - 1; i >= 0; i--) {
+    const rem = stopsNeeded - ND_FILTERS[i];
+    const iso = Math.round(100 * Math.pow(2, rem));
+    if (iso >= 100) {
+      chosen = i;
+      chosenISO = iso;
+      break;
+    }
+  }
+
+  // If scene is too dark even without filter
+  if (stopsNeeded < 0) {
+    chosen = 0;
+    chosenISO = Math.round(100 * Math.pow(2, -stopsNeeded));
+  }
+
+  const isoCeiling = getISOCeiling();
+  const filterName = ND_NAMES[chosen];
+  const stopsReduced = ND_FILTERS[chosen];
+  const barPct = Math.min(100, Math.max(0, (stopsReduced / 10) * 100));
+  const profile = getActivePill('nd-profile-pills').profile || 'normal';
+  const wb = getActivePill('nd-wb-pills').wb || '5500';
+  const scene = getActivePill('nd-scene-pills').scene || 'general';
+  const evIdx = parseInt(evSlider.value);
+  const sceneLabel = EV_LEVELS[evIdx].name;
+
+  let warning = '';
+  let noteClass = '';
+  if (chosenISO > isoCeiling) {
+    warning = 'ISO ' + chosenISO + ' exceeds the maximum (' + isoCeiling + ') for this profile. Reduce shutter speed, switch to Normal profile, or accept underexposure.';
+    noteClass = 'error';
+  } else if (chosenISO > 800) {
+    warning = 'ISO ' + chosenISO + ' is usable but will introduce some noise. Consider a different ND or faster shutter if quality is critical.';
+    noteClass = 'warning';
+  } else if (stopsNeeded < 0 && chosen === 0) {
+    warning = 'Scene is too dark for this shutter speed at ISO 100. Raising ISO to compensate.';
+    noteClass = 'warning';
+  }
+
+  // Contextual note
+  let contextNote = '';
+  if (mode === 'video' || mode === 'slowmo') {
+    contextNote = '180-degree rule: shutter at 2x frame rate for natural motion blur.';
+  } else if (mode === 'hyperlapse') {
+    const interval = parseInt(getActivePill('nd-hyper-pills').interval || '2');
+    let maxS;
+    if (interval >= 10) maxS = 2;
+    else maxS = interval / 2;
+    contextNote = 'Interval ' + interval + 's: max shutter ' + maxS + 's. Target is ' + formatShutter(targetShutter) + ' for smooth motion trails.';
+  } else if (mode === 'longexp') {
+    contextNote = 'Use the drone on a stable surface or in very calm air. 1-2s is the practical limit from a hovering drone.';
+  }
+
+  // Determine recommended WB based on lighting
+  const wbRecommendations = {
+    0: { k: 4000, label: '4000K', reason: 'cool tones for artificial / mixed light at dusk' },
+    1: { k: 6500, label: '6500K', reason: 'warm bias to enhance golden hour warmth' },
+    2: { k: 5500, label: '5500K', reason: 'neutral daylight base for cloudy shade' },
+    3: { k: 5500, label: '5500K', reason: 'neutral daylight for overcast' },
+    4: { k: 5500, label: '5500K', reason: 'standard daylight' },
+    5: { k: 5500, label: '5500K', reason: 'standard sunny daylight' },
+    6: { k: 5000, label: '5000K', reason: 'slightly cool to counteract harsh warm reflections' }
+  };
+  if (scene === 'sunset') {
+    wbRecommendations[evIdx] = { k: 6500, label: '6500K', reason: 'warm bias to enhance sunset/sunrise colours' };
+  } else if (scene === 'night') {
+    wbRecommendations[evIdx] = { k: 4000, label: '4000K', reason: 'cool for artificial and mixed light sources' };
+  }
+  const recWB = wbRecommendations[evIdx];
+
+  // Determine recommended sharpness / NR
+  const recSharp = (profile === 'dlogm' || profile === 'hlg') ? '-2' : '-1';
+  const recNR = (profile === 'dlogm') ? '-2' : '0';
+
+  // Build flags
+  const flags = [];
+
+  // Profile switching flags
+  const isHighContrast = (scene === 'sunset' || scene === 'landscape') && (evIdx >= 1 && evIdx <= 2);
+  const isHighDR = evIdx <= 1 || scene === 'sunset';
+  const isVideo = (mode === 'video' || mode === 'slowmo');
+
+  if (profile === 'normal' && isHighDR && isVideo) {
+    flags.push({ type: 'suggest', text: 'Switch to D-Log M for this scene. High contrast between sky and ground benefits from the extra dynamic range (up to 14 stops with auto exposure).' });
+  }
+  if (profile === 'normal' && scene === 'sunset' && (mode === 'photo' || mode === 'longexp')) {
+    flags.push({ type: 'suggest', text: 'Consider D-Log M or HLG for sunrise/sunset photos. More highlight and shadow detail to recover in editing.' });
+  }
+  if ((profile === 'dlogm' || profile === 'hlg') && evIdx === 0) {
+    flags.push({ type: 'warn', text: 'D-Log M / HLG caps ISO at 3,200. In very low light this limits exposure. Switch to Normal (ISO up to 12,800) if the image is too dark.' });
+  }
+  if ((profile === 'dlogm' || profile === 'hlg') && scene === 'general' && evIdx >= 4 && evIdx <= 5) {
+    flags.push({ type: 'good', text: 'Good conditions for ' + (profile === 'dlogm' ? 'D-Log M' : 'HLG') + '. Plenty of light keeps ISO low. Remember to colour grade in post.' });
+  }
+  if (profile === 'normal' && scene === 'general' && evIdx >= 3 && evIdx <= 5) {
+    flags.push({ type: 'good', text: 'Normal profile works well here. Footage is ready to use with minimal editing.' });
+  }
+  if (profile === 'hlg' && isVideo) {
+    flags.push({ type: 'suggest', text: 'HLG delivers a graded HDR look straight out of camera. Best for HDR displays. For SDR delivery, D-Log M gives more grading control.' });
+  }
+
+  // WB flags
+  if (wb === 'auto') {
+    flags.push({ type: 'warn', text: 'Auto white balance shifts between shots and clips, making colour matching difficult in post. Set a manual value for consistency.' });
+  } else {
+    const wbNum = parseInt(wb);
+    const recK = recWB.k;
+    const diff = Math.abs(wbNum - recK);
+    if (diff >= 1500) {
+      flags.push({ type: 'suggest', text: 'For ' + sceneLabel.toLowerCase() + ', ' + recWB.label + ' is a better starting point (' + recWB.reason + '). Currently set to ' + wb + 'K.' });
+    }
+  }
+
+  // Scene-specific flags
+  if (scene === 'action' && isVideo) {
+    const fps = mode === 'slowmo' ? parseInt(getActivePill('nd-slowmo-pills').fps || '100') :
+                parseInt(getActivePill('nd-fps-pills').fps || '24');
+    if (fps < 50) {
+      flags.push({ type: 'suggest', text: 'For action subjects, 4K/60fps or higher gives you the option to slow down to 50% in post. Currently at ' + fps + 'fps.' });
+    }
+  }
+  if (scene === 'water' && isVideo && mode !== 'slowmo') {
+    flags.push({ type: 'suggest', text: 'Slow-motion (4K/100 or 4K/120) makes waves and water movement much more dramatic. Or keep a slow shutter for silky motion blur.' });
+  }
+  if (scene === 'architecture') {
+    flags.push({ type: 'suggest', text: 'Try the 48mm Med Tele (2x zoom) to compress perspective and reduce wide-angle distortion on buildings.' });
+  }
+  if (scene === 'landscape' && mode === 'photo') {
+    const res = getActivePill('nd-res-pills').res || '12';
+    if (res === '12') {
+      flags.push({ type: 'suggest', text: '12MP is sharper pixel-for-pixel. Only switch to 50MP if you need heavy crops or very large prints.' });
+    }
+  }
+  if (scene === 'night' && profile === 'normal' && isVideo) {
+    flags.push({ type: 'good', text: 'Normal profile gives you ISO up to 12,800 in low light. Dual Native ISO keeps noise manageable.' });
+  }
+  if (mode === 'hyperlapse' && targetShutter < 1 && evIdx >= 3) {
+    flags.push({ type: 'suggest', text: 'A 1-second shutter is ideal for hyperlapse motion trails. Use a stronger ND to get there if conditions allow.' });
+  }
+
+  // Build result HTML
+  let html = '<div class="result-card">';
+  html += '<div class="result-row"><span class="result-label">Recommended Filter</span><span class="result-value large">' + filterName + '</span></div>';
+  html += '<div class="result-row"><span class="result-label">Shutter Speed</span><span class="result-value">' + formatShutter(targetShutter) + '</span></div>';
+  html += '<div class="result-row"><span class="result-label">ISO</span><span class="result-value">' + chosenISO + '</span></div>';
+  // Light reduction explanation
+  const reductionFactor = Math.pow(2, stopsReduced);
+  let reductionText = '';
+  if (stopsReduced === 0) {
+    reductionText = 'No light reduction needed';
+  } else {
+    reductionText = stopsReduced + 'x halving = 1/' + reductionFactor + ' of the light reaching the sensor';
+  }
+  html += '<div class="result-row"><span class="result-label">Light Reduction</span><span class="result-value">' + (stopsReduced > 0 ? filterName : 'None') + '</span></div>';
+  html += '<div class="light-bar"><div class="light-bar-fill" style="width:' + Math.round(barPct) + '%"></div></div>';
+  html += '<div class="result-reduction-explain">' + reductionText + '</div>';
+
+  // Hyperlapse planner
+  if (mode === 'hyperlapse') {
+    const hlInterval = parseInt(getActivePill('nd-hyper-pills').interval || '2');
+    const hlFPS = 24;
+    const batteryMins = 30;
+    const maxPhotos = Math.floor((batteryMins * 60) / hlInterval);
+    const videoSec5 = 5 * hlFPS;
+    const videoSec10 = 10 * hlFPS;
+    const videoSec15 = 15 * hlFPS;
+    const videoSec20 = 20 * hlFPS;
+    const flightFor5 = Math.ceil((videoSec5 * hlInterval) / 60);
+    const flightFor10 = Math.ceil((videoSec10 * hlInterval) / 60);
+    const flightFor15 = Math.ceil((videoSec15 * hlInterval) / 60);
+    const flightFor20 = Math.ceil((videoSec20 * hlInterval) / 60);
+    const maxVideoSec = Math.round((maxPhotos / hlFPS) * 10) / 10;
+
+    html += '<div class="hl-planner">';
+    html += '<div class="card-title">Hyperlapse Planner</div>';
+    html += '<div class="hl-grid">';
+    html += '<div class="hl-cell"><div class="hl-cell-val">' + hlInterval + 's</div><div class="hl-cell-label">Interval</div></div>';
+    html += '<div class="hl-cell"><div class="hl-cell-val">' + hlFPS + 'fps</div><div class="hl-cell-label">Playback</div></div>';
+    html += '<div class="hl-cell"><div class="hl-cell-val">' + maxPhotos + '</div><div class="hl-cell-label">Max photos (1 battery)</div></div>';
+    html += '<div class="hl-cell"><div class="hl-cell-val">' + maxVideoSec + 's</div><div class="hl-cell-label">Max video (1 battery)</div></div>';
+    html += '</div>';
+    html += '<table class="hl-table"><thead><tr><th>Video Length</th><th>Photos Needed</th><th>Flight Time</th></tr></thead><tbody>';
+    html += '<tr><td>5 seconds</td><td>' + videoSec5 + ' photos</td><td>' + flightFor5 + ' min</td></tr>';
+    html += '<tr><td>10 seconds</td><td>' + videoSec10 + ' photos</td><td>' + flightFor10 + ' min</td></tr>';
+    html += '<tr><td>15 seconds</td><td>' + videoSec15 + ' photos</td><td>' + flightFor15 + ' min</td></tr>';
+    html += '<tr><td>20 seconds</td><td>' + videoSec20 + ' photos</td><td>' + flightFor20 + ' min</td></tr>';
+    html += '</tbody></table>';
+    if (flightFor10 > batteryMins) {
+      html += '<div class="note warning">10s of video at ' + hlInterval + 's interval needs ' + flightFor10 + ' min of flight. You will need multiple batteries.</div>';
+    }
+    html += '</div>';
+  }
+
+  if (contextNote) html += '<div class="note">' + contextNote + '</div>';
+  if (warning) html += '<div class="note ' + noteClass + '">' + warning + '</div>';
+  html += '</div>';
+
+  // Settings summary card
+  const profileLabels = { normal: 'Normal', dlogm: 'D-Log M', hlg: 'HLG' };
+  const wbDisplay = wb === 'auto' ? 'Auto' : wb + 'K';
+  html += '<div class="card settings-summary">';
+  html += '<div class="card-title">Camera Settings</div>';
+  html += '<div class="setting-row"><span class="setting-name">Colour Profile</span><span class="setting-val">' + profileLabels[profile] + '</span></div>';
+  html += '<div class="setting-row"><span class="setting-name">White Balance</span><span class="setting-val">' + wbDisplay + '</span></div>';
+  html += '<div class="setting-row"><span class="setting-name">Sharpness</span><span class="setting-val">' + recSharp + '</span></div>';
+  html += '<div class="setting-row"><span class="setting-name">Noise Reduction</span><span class="setting-val">' + recNR + '</span></div>';
+  html += '<div class="setting-row"><span class="setting-name">ISO Ceiling</span><span class="setting-val">' + isoCeiling.toLocaleString() + '</span></div>';
+  html += '</div>';
+
+  // Flags
+  if (flags.length > 0) {
+    flags.forEach(f => {
+      const icon = f.type === 'suggest' ? 'i' : f.type === 'warn' ? '!' : 'OK';
+      html += '<div class="flag ' + f.type + '"><div class="flag-icon">' + icon + '</div><div>' + f.text + '</div></div>';
+    });
+  }
+
+  resultDiv.innerHTML = html;
+}
+
+// Show/hide mode options
+const ndModePills = document.getElementById('nd-mode-pills');
+const optSections = {
+  video: document.getElementById('nd-video-opts'),
+  slowmo: document.getElementById('nd-slowmo-opts'),
+  photo: document.getElementById('nd-photo-opts'),
+  hyperlapse: document.getElementById('nd-hyper-opts'),
+  longexp: document.getElementById('nd-longexp-opts'),
+  pano: document.getElementById('nd-pano-opts')
+};
+const profileGroup = document.getElementById('nd-profile-group');
+const resGroup = document.getElementById('nd-res-group');
+const wbGroup = document.getElementById('nd-wb-group');
+const sceneGroup = document.getElementById('nd-scene-group');
+
+function updateModeUI() {
+  const mode = getActivePill('nd-mode-pills').mode || 'video';
+  Object.values(optSections).forEach(s => s.style.display = 'none');
+  if (optSections[mode]) optSections[mode].style.display = 'block';
+
+  // Show/hide profile, resolution, WB, scene based on mode
+  if (mode === 'pano') {
+    profileGroup.style.display = 'none';
+    resGroup.style.display = 'none';
+    wbGroup.style.display = 'none';
+    sceneGroup.style.display = 'none';
+  } else {
+    profileGroup.style.display = 'block';
+    wbGroup.style.display = 'block';
+    sceneGroup.style.display = 'block';
+    const isPhoto = (mode === 'photo');
+    resGroup.style.display = isPhoto ? 'block' : 'none';
+  }
+  calcND();
+}
+
+setupPills('nd-photo-pills', calcND);
+setupPills('nd-hyper-pills', calcND);
+setupPills('nd-longexp-pills', calcND);
+setupPills('nd-profile-pills', calcND);
+setupPills('nd-res-pills', calcND);
+setupPills('nd-wb-pills', calcND);
+setupPills('nd-scene-pills', calcND);
+
+updateModeUI();
+
+/* ==== QUICK ND SWAP ==== */
+const SWAP_FILTERS = [
+  { stops: 0, name: 'None' },
+  { stops: 3, name: 'ND8' },
+  { stops: 4, name: 'ND16' },
+  { stops: 5, name: 'ND32' },
+  { stops: 6, name: 'ND64' },
+  { stops: 7, name: 'ND128' },
+  { stops: 8, name: 'ND256' },
+  { stops: 9, name: 'ND512' },
+  { stops: 10, name: 'ND1000' }
+];
+
+function getTargetShutterFromFPS() {
+  const mode = getActivePill('nd-mode-pills').mode || 'video';
+  if (mode === 'video') {
+    const fps = parseInt(getActivePill('nd-fps-pills').fps || '24');
+    return 1 / (fps * 2);
+  }
+  if (mode === 'slowmo') {
+    const fps = parseInt(getActivePill('nd-slowmo-pills').fps || '100');
+    return 1 / (fps * 2);
+  }
+  return null;
+}
+
+function syncSwapTarget() {
+  const target = getTargetShutterFromFPS();
+  const pills = document.querySelectorAll('#swap-target-pills .pill');
+  const autoLabel = document.getElementById('swap-target-auto');
+
+  if (target) {
+    const targetDenom = Math.round(1 / target);
+    autoLabel.textContent = '(auto: 1/' + targetDenom + ' from ' + (getActivePill('nd-mode-pills').mode === 'slowmo' ? 'slow-mo' : 'video') + ' fps)';
+    // Select matching pill or closest
+    let matched = false;
+    pills.forEach(p => {
+      p.classList.remove('active');
+      const pVal = parseFloat(p.dataset.shutter);
+      const pDenom = Math.round(1 / pVal);
+      if (pDenom === targetDenom) {
+        p.classList.add('active');
+        matched = true;
+      }
+    });
+    if (!matched && pills.length) pills[0].classList.add('active');
+  } else {
+    autoLabel.textContent = '';
+    // Default to first pill if no auto
+    const hasActive = document.querySelector('#swap-target-pills .pill.active');
+    if (!hasActive && pills.length) pills[0].classList.add('active');
+  }
+  calcSwap();
+}
+
+function calcSwap() {
+  const currentData = getActivePill('swap-current-pills');
+  const targetData = getActivePill('swap-target-pills');
+  const ndData = getActivePill('swap-nd-pills');
+  const resultDiv = document.getElementById('swap-result');
+
+  if (!currentData.shutter || !targetData.shutter) { resultDiv.innerHTML = ''; return; }
+
+  const currentShutter = parseFloat(currentData.shutter);
+  const targetShutter = parseFloat(targetData.shutter);
+  const currentNDStops = parseInt(ndData.stops || '0');
+
+  // Stops difference: how many more stops of light reduction we need
+  // If target is slower (longer) than current, target lets in MORE light, so we need MORE ND
+  // stops = log2(targetShutter / currentShutter) but that's backwards
+  // Actually: slower shutter = more light. To go from fast (current auto) to slow (target),
+  // we need to reduce light by the difference.
+  // Stops to reduce = log2(currentShutter_denom / targetShutter_denom) = log2(targetShutter / currentShutter)
+  // Wait, let's think clearly:
+  // Current auto: 1/500 (fast, scene is bright)
+  // Target: 1/50 (slow, 180 rule)
+  // That's 1/500 -> 1/50, so 10x longer exposure = ~3.3 stops more light
+  // We need 3.3 stops of ND to compensate
+  const stopsNeeded = Math.log2(targetShutter / currentShutter);
+
+  // Total ND stops required = stopsNeeded + currentNDStops
+  // (current ND is already helping, and we're replacing it, so total is net from scene)
+  // Actually: the current shutter was set by auto WITH the current ND mounted.
+  // So the scene, through the current ND, produces that shutter.
+  // To get target shutter instead, we need stopsNeeded MORE stops of filtration.
+  // Total filter = currentNDStops + stopsNeeded
+  const totalStops = currentNDStops + stopsNeeded;
+  const totalStopsRounded = Math.round(totalStops * 10) / 10;
+
+  let html = '';
+
+  if (totalStops <= 0.3) {
+    // No ND needed
+    html += '<div class="swap-result-big">';
+    html += '<div class="swap-action">Remove filter</div>';
+    html += '<div class="swap-filter">No ND needed</div>';
+    html += '</div>';
+    if (totalStops < -0.5) {
+      const deficit = Math.abs(totalStopsRounded);
+      html += '<div class="note warning">Scene is ' + deficit + ' stop' + (deficit !== 1 ? 's' : '') + ' too dark for this shutter speed. Raise ISO or use a faster shutter.</div>';
+    }
+  } else {
+    // Find best match
+    let lower = null, upper = null;
+    for (let i = 0; i < SWAP_FILTERS.length; i++) {
+      if (SWAP_FILTERS[i].stops <= totalStops) lower = SWAP_FILTERS[i];
+      if (SWAP_FILTERS[i].stops >= totalStops && !upper) upper = SWAP_FILTERS[i];
+    }
+
+    // Exact or near-exact match (within 0.3 stops)
+    const best = upper && Math.abs(upper.stops - totalStops) <= 0.3 ? upper :
+                 lower && Math.abs(lower.stops - totalStops) <= 0.3 ? lower : null;
+
+    if (best && best.stops > 0) {
+      html += '<div class="swap-result-big">';
+      html += '<div class="swap-action">Swap to</div>';
+      html += '<div class="swap-filter">' + best.name + '</div>';
+      html += '</div>';
+    } else if (lower && upper && lower.stops > 0 && upper.stops > 0) {
+      // Between two filters
+      html += '<div class="swap-result-big">';
+      html += '<div class="swap-action">Swap to</div>';
+      html += '<div class="swap-filter">' + upper.name + '</div>';
+      html += '</div>';
+      const lowerDiff = Math.round((totalStops - lower.stops) * 10) / 10;
+      const upperDiff = Math.round((upper.stops - totalStops) * 10) / 10;
+      html += '<div class="note">Between ' + lower.name + ' and ' + upper.name + '. With ' + lower.name + ', raise ISO by ~' + lowerDiff + ' stop' + (lowerDiff !== 1 ? 's' : '') + '. With ' + upper.name + ', image is ~' + upperDiff + ' stop' + (upperDiff !== 1 ? 's' : '') + ' darker (lower ISO headroom).</div>';
+    } else if (upper && upper.stops > 0) {
+      html += '<div class="swap-result-big">';
+      html += '<div class="swap-action">Swap to</div>';
+      html += '<div class="swap-filter">' + upper.name + '</div>';
+      html += '</div>';
+    } else if (lower && lower.stops > 0) {
+      html += '<div class="swap-result-big">';
+      html += '<div class="swap-action">Swap to</div>';
+      html += '<div class="swap-filter">' + lower.name + '</div>';
+      html += '</div>';
+      if (totalStops > 10) {
+        html += '<div class="note warning">Needs ~' + totalStopsRounded + ' stops but ND1000 (10 stops) is the strongest filter in your kit. Raise ISO or accept a faster shutter.</div>';
+      }
+    } else {
+      html += '<div class="swap-result-big">';
+      html += '<div class="swap-action">Remove filter</div>';
+      html += '<div class="swap-filter">No ND needed</div>';
+      html += '</div>';
+    }
+  }
+
+  // Detail row
+  html += '<div class="card" style="margin-top:10px">';
+  html += '<div class="swap-detail-row"><span class="swap-detail-label">Shutter change</span><span class="swap-detail-value">' + formatShutter(currentShutter) + ' -> ' + formatShutter(targetShutter) + '</span></div>';
+  html += '<div class="swap-detail-row"><span class="swap-detail-label">Stops difference</span><span class="swap-detail-value">' + (stopsNeeded >= 0 ? '+' : '') + (Math.round(stopsNeeded * 10) / 10) + '</span></div>';
+  if (currentNDStops > 0) {
+    html += '<div class="swap-detail-row"><span class="swap-detail-label">Current ND</span><span class="swap-detail-value">' + currentNDStops + ' stops</span></div>';
+  }
+  html += '<div class="swap-detail-row"><span class="swap-detail-label">Total ND needed</span><span class="swap-detail-value">' + Math.max(0, totalStopsRounded) + ' stops</span></div>';
+  html += '</div>';
+
+  resultDiv.innerHTML = html;
+}
+
+setupPills('swap-current-pills', calcSwap);
+setupPills('swap-target-pills', calcSwap);
+setupPills('swap-nd-pills', calcSwap);
+
+// Sync swap target whenever main FPS changes
+const origSetupFPS = () => { syncSwapTarget(); calcND(); };
+setupPills('nd-fps-pills', origSetupFPS);
+setupPills('nd-slowmo-pills', () => { syncSwapTarget(); calcND(); });
+setupPills('nd-mode-pills', () => { updateModeUI(); syncSwapTarget(); });
+
+syncSwapTarget();
+
+/* ==== TIPS ==== */
+const TIPS = [
+  { id: 1, title: 'Sharpness and Noise Reduction', tags: ['video', 'photo'], body: 'Set sharpness to -1 or -2 to avoid the over-processed look common in drone footage. Set noise reduction to 0 for Normal profile, or -2 when shooting D-Log M. In-camera sharpening cannot be undone, but you can always add sharpening in post.' },
+  { id: 2, title: 'Normal vs D-Log M', tags: ['video'], body: 'Normal profile is punchy and ready to share straight from the card. D-Log M captures up to 14 stops of dynamic range via Dual Native ISO fusion but requires colour grading. Use D-Log M for scenes with big contrast differences (sunrise, dark foreground with bright sky). Use Normal for quick social content or when lighting is flat.' },
+  { id: 3, title: 'Auto Exposure for Dynamic Range', tags: ['video'], body: 'In D-Log M, auto exposure enables the camera\'s Dual Native ISO fusion which blends two ISO readings for maximum dynamic range (up to 14 stops). Locking exposure manually disables this. For the best highlight and shadow recovery, leave exposure on auto when shooting D-Log M.' },
+  { id: 4, title: 'Manual White Balance', tags: ['video', 'photo'], body: 'Always set white balance manually to ensure consistency across shots. Start with 5500K for sunny daylight. Adjust down to 4500K for shade/cloud, or up to 6500K for warm golden hour. Auto white balance shifts between shots making colour grading much harder.' },
+  { id: 5, title: 'Gimbal Speed for Cinematic Movement', tags: ['video'], body: 'Set gimbal speed to 11 or 12 in Cine mode for slow, smooth tilts that look professional. The default speed is too fast for cinematic work. Slower gimbal movement also reduces the chance of visible jitter in your footage.' },
+  { id: 6, title: '180-Degree Shutter Rule', tags: ['video'], body: 'Set shutter speed to double your frame rate (1/50 for 24fps, 1/60 for 30fps, 1/120 for 60fps) for natural motion blur. Exception: for high-altitude landscape shots with no moving subjects, a faster shutter is fine and gives a sharper image.' },
+  { id: 7, title: '48mm Medium Telephoto', tags: ['video', 'photo'], body: 'The 2x digital zoom (48mm equivalent, labelled Med Tele) uses a centre crop of the sensor at near-optical quality. Excellent for compressing perspective, isolating subjects, or avoiding wide-angle distortion. Use it for detail shots, architecture, and distant subjects.' },
+  { id: 8, title: '50MP Mode', tags: ['photo'], body: 'The 50MP quad-Bayer mode interpolates four pixels into one for a higher resolution image. The result is softer pixel-for-pixel than 12MP. Only use 50MP when you need the extra resolution for very large prints or extreme crops. For web and normal printing, 12MP is sharper and better.' },
+  { id: 9, title: 'RAW vs JPEG', tags: ['photo'], body: 'Shoot RAW + JPEG. The DJI Fly app now produces excellent JPEGs that are often ready to share. RAW gives you full editing flexibility for tricky exposure or white balance corrections. Storage is cheap -- shoot both.' },
+  { id: 10, title: 'Shooting Into the Sun', tags: ['video', 'photo'], body: 'The f/1.8 lens produces minimal flare when shooting towards the sun. For best results, position the sun between 4 and 10 o\'clock in the frame (not dead centre). This creates pleasing light streaks without washing out the image.' },
+  { id: 11, title: 'Hyperlapse Shutter Speed', tags: ['hyperlapse'], body: 'Target a 1-second shutter speed for smooth, professional hyperlapse with visible motion trails. The shutter is constrained by the interval: at 2s interval the max shutter is 1s, at 5s it is 2.5s, and at 10s+ the hardware caps at 2s. Use an ND filter to achieve slow shutter speeds in daylight.' },
+  { id: 12, title: 'Hyperlapse Battery and Interval', tags: ['hyperlapse'], body: 'Plan your hyperlapse around the output: 300 photos at 24fps = 12.5 seconds of video. A 2-second interval captures 300 frames in 10 minutes. Longer intervals mean more battery and flight time per second of output. Always start a hyperlapse on a full battery.' },
+  { id: 13, title: 'Waypoint Hyperlapse', tags: ['hyperlapse'], body: 'Waypoint is the most powerful hyperlapse mode. It stores complete mission paths that can be replayed precisely across sessions. Set waypoints for repeatable routes (e.g., same orbit for seasons comparison). The stored missions survive app restarts.' },
+  { id: 14, title: 'Long Exposure from a Drone', tags: ['photo'], body: 'Hovering shots up to 1-2 seconds are achievable in calm conditions. Beyond 2 seconds, vibration and drift cause blur. For longer exposures, land the drone and use it as a ground camera. The small size makes it surprisingly versatile as a low-angle ground camera.' },
+  { id: 15, title: 'Obstacle Avoidance Modes', tags: ['video'], body: 'Bypass (default): drone routes around obstacles. Brake: drone stops before obstacles. Off: no avoidance, full manual control. Use Bypass for general flying. Switch to Off only in complex environments where the sensors create false positives. Remember that QuickShots disable avoidance automatically.' },
+  { id: 16, title: '4K/60 as Default Resolution', tags: ['video'], body: 'Shoot 4K/60fps as your default. It gives you the option to slow footage to 50% in a 30fps timeline for instant slow motion in post. You lose nothing shooting at 60 and gaining the flexibility is worth the slightly larger file sizes.' }
+];
+
+function renderTips(filter) {
+  const list = document.getElementById('tips-list');
+  const filtered = filter === 'all' ? TIPS : TIPS.filter(t => t.tags.includes(filter));
+  list.innerHTML = filtered.map(t => {
+    const tagHTML = t.tags.map(tg => '<span class="tip-tag">' + tg + '</span> ').join('');
+    return '<div class="tip-card" data-tip="' + t.id + '">' +
+      '<div class="tip-header" onclick="toggleTip(this)">' +
+        '<span class="tip-title">' + t.id + '. ' + t.title + '</span>' +
+        '<svg class="tip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</div>' +
+      '<div class="tip-body">' + tagHTML + t.body + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleTip(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+setupPills('tips-filter', () => {
+  const filter = getActivePill('tips-filter').filter || 'all';
+  renderTips(filter);
+});
+renderTips('all');
+
+/* ==== WEATHER ==== */
+function fetchWeather() {
+  const btn = document.getElementById('weather-btn');
+  btn.textContent = 'Locating...';
+  btn.disabled = true;
+
+  if (!navigator.geolocation) {
+    document.getElementById('weather-content').innerHTML = '<div class="note error">Geolocation not supported by this browser.</div>';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(4);
+    const lon = pos.coords.longitude.toFixed(4);
+    btn.textContent = 'Fetching...';
+
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,visibility,wind_speed_10m,wind_gusts_10m&wind_speed_unit=mph&timezone=auto';
+
+    fetch(url)
+      .then(r => r.json())
+      .then(data => renderWeather(data.current))
+      .catch(() => {
+        document.getElementById('weather-content').innerHTML = '<div class="note error">Failed to fetch weather data. Check your connection.</div><button class="btn" onclick="fetchWeather()">Retry</button>';
+      });
+  }, err => {
+    document.getElementById('weather-content').innerHTML = '<div class="note error">Location access denied. Enable location services and try again.</div><button class="btn" onclick="fetchWeather()">Retry</button>';
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function renderWeather(c) {
+  const wind = Math.round(c.wind_speed_10m);
+  const gust = Math.round(c.wind_gusts_10m);
+  const temp = Math.round(c.temperature_2m);
+  const cloud = Math.round(c.cloud_cover);
+  const vis = (c.visibility / 1000).toFixed(1);
+  const humid = Math.round(c.relative_humidity_2m);
+  const precip = c.precipitation;
+
+  let status = 'go', label = 'Good to Fly', reasons = [];
+
+  if (precip > 0) { status = 'nogo'; label = 'No-Go'; reasons.push('Precipitation detected -- Mini 5 Pro is not waterproof'); }
+  if (gust > 28) { status = 'nogo'; label = 'No-Go'; reasons.push('Gusts ' + gust + ' mph exceed safe limit (28 mph)'); }
+  if (wind > 24) { status = 'nogo'; label = 'No-Go'; reasons.push('Wind ' + wind + ' mph exceeds max (24 mph)'); }
+  if (status !== 'nogo') {
+    if (temp < 0) { status = 'caution'; label = 'Caution'; reasons.push('Below 0C -- battery performance reduced'); }
+    if (parseFloat(vis) < 3) { status = 'caution'; label = 'Caution'; reasons.push('Visibility below 3 km'); }
+    if (wind > 18) { status = 'caution'; label = 'Caution'; reasons.push('Wind approaching limits'); }
+  }
+  if (reasons.length === 0) reasons.push('Conditions within all safe parameters');
+
+  let html = '<div class="weather-status ' + status + '">' +
+    '<div class="status-label">' + label + '</div>' +
+    '<div class="status-reason">' + reasons.join('. ') + '</div></div>';
+
+  html += '<div class="weather-grid">' +
+    weatherItem(wind + ' mph', 'Wind Speed') +
+    weatherItem(gust + ' mph', 'Gusts') +
+    weatherItem(temp + ' C', 'Temperature') +
+    weatherItem(cloud + '%', 'Cloud Cover') +
+    weatherItem(vis + ' km', 'Visibility') +
+    weatherItem(humid + '%', 'Humidity') +
+  '</div>';
+
+  html += '<button class="btn btn-secondary" onclick="fetchWeather()" style="margin-top:16px">Refresh</button>';
+
+  document.getElementById('weather-content').innerHTML = html;
+}
+
+function weatherItem(val, label) {
+  return '<div class="weather-item"><div class="wi-value">' + val + '</div><div class="wi-label">' + label + '</div></div>';
+}
+
+/* ==== GOLDEN HOUR ==== */
+function calcGoldenHour() {
+  const btn = document.getElementById('golden-btn');
+  btn.textContent = 'Locating...';
+  btn.disabled = true;
+
+  if (!navigator.geolocation) {
+    document.getElementById('golden-content').innerHTML = '<div class="note error">Geolocation not supported.</div>';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    renderGoldenHour(lat, lon);
+  }, () => {
+    document.getElementById('golden-content').innerHTML = '<div class="note error">Location access denied.</div><button class="btn" onclick="calcGoldenHour()">Retry</button>';
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function sunDeclination(dayOfYear) {
+  return 23.45 * Math.sin(Math.PI / 180 * (360 / 365 * (dayOfYear - 81)));
+}
+
+function equationOfTime(dayOfYear) {
+  const B = 2 * Math.PI / 365 * (dayOfYear - 81);
+  return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+}
+
+function sunTimeForAngle(angle, lat, lon, dayOfYear, rising) {
+  const decl = sunDeclination(dayOfYear) * Math.PI / 180;
+  const latRad = lat * Math.PI / 180;
+  const cosHA = (Math.cos(angle * Math.PI / 180) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
+  if (cosHA < -1 || cosHA > 1) return null;
+  let HA = Math.acos(cosHA) * 180 / Math.PI;
+  if (!rising) HA = -HA;
+  const eot = equationOfTime(dayOfYear);
+  const solarNoonMin = 720 - lon * 4 - eot;
+  const timeMin = solarNoonMin + (rising ? -HA * 4 : HA * 4);
+  const tzOffset = new Date().getTimezoneOffset();
+  return timeMin - tzOffset;
+}
+
+function dayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  return Math.floor(diff / 86400000);
+}
+
+function minsToTime(mins) {
+  let h = Math.floor(mins / 60) % 24;
+  if (h < 0) h += 24;
+  let m = Math.round(mins % 60);
+  if (m < 0) m += 60;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return h12 + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+}
+
+function renderGoldenHour(lat, lon) {
+  const now = new Date();
+  const doy = dayOfYear(now);
+
+  const civilDawn = sunTimeForAngle(96, lat, lon, doy, true);
+  const sunrise = sunTimeForAngle(90.833, lat, lon, doy, true);
+  const goldenEnd = sunTimeForAngle(84, lat, lon, doy, true);
+  const eot = equationOfTime(doy);
+  const tzOffset = now.getTimezoneOffset();
+  const solarNoon = 720 - lon * 4 - eot - tzOffset;
+  const goldenStart = sunTimeForAngle(84, lat, lon, doy, false);
+  const sunset = sunTimeForAngle(90.833, lat, lon, doy, false);
+  const civilDusk = sunTimeForAngle(96, lat, lon, doy, false);
+
+  const dayLen = sunset && sunrise ? sunset - sunrise : null;
+
+  // Countdown to sunset
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  let countdownText = '';
+  let countdownLabel = '';
+  if (sunset) {
+    const diff = sunset - nowMins;
+    if (diff > 0) {
+      const h = Math.floor(diff / 60);
+      const m = Math.round(diff % 60);
+      countdownText = h + 'h ' + m + 'm';
+      countdownLabel = 'Until sunset';
+    } else {
+      countdownText = 'Past';
+      countdownLabel = 'Sun has set';
+    }
+  }
+
+  let html = '';
+  if (countdownText) {
+    html += '<div class="countdown-card"><div class="countdown-label">' + countdownLabel + '</div><div class="countdown-value">' + countdownText + '</div></div>';
+  }
+
+  html += '<div class="card"><div class="sun-timeline">';
+  const events = [
+    { name: 'Civil Dawn', time: civilDawn, dot: 'dawn' },
+    { name: 'Sunrise', time: sunrise, dot: 'rise' },
+    { name: 'Golden Hour Ends', time: goldenEnd, dot: 'golden' },
+    { name: 'Solar Noon', time: solarNoon, dot: 'noon' },
+    { name: 'Golden Hour Starts', time: goldenStart, dot: 'golden' },
+    { name: 'Sunset', time: sunset, dot: 'rise' },
+    { name: 'Civil Dusk', time: civilDusk, dot: 'dusk' }
+  ];
+  events.forEach(e => {
+    html += '<div class="sun-event"><div class="sun-dot ' + e.dot + '"></div><div class="sun-event-name">' + e.name + '</div><div class="sun-event-time">' + (e.time ? minsToTime(e.time) : '--') + '</div></div>';
+  });
+  html += '</div></div>';
+
+  if (dayLen) {
+    const dh = Math.floor(dayLen / 60);
+    const dm = Math.round(dayLen % 60);
+    html += '<div class="note">Day length: ' + dh + ' hours ' + dm + ' minutes</div>';
+  }
+
+  html += '<button class="btn btn-secondary" onclick="calcGoldenHour()" style="margin-top:16px">Recalculate</button>';
+
+  document.getElementById('golden-content').innerHTML = html;
+}
+
+/* ==== CHECKLIST ==== */
+const CHECKLIST = [
+  'Check CAA Operator ID is registered and valid',
+  'Confirm landowner permission for takeoff/landing',
+  'Check airspace with Drone Assist app',
+  'Inspect propellers for damage',
+  'Check gimbal and lens are clean',
+  'Insert microSD card, confirm storage',
+  'Battery at 90%+ -- check all spares',
+  'Power on, check firmware in DJI Fly',
+  'Calibrate compass if new location',
+  'Set RTH altitude above tallest obstacle',
+  'Confirm GPS lock (10+ satellites)',
+  'Set sharpness to -1 or -2, noise reduction to 0',
+  'Set camera mode, FPS, colour profile, ND filter',
+  'Set white balance manually (5500K sunny default)',
+  'Set gimbal speed to 11-12 for cine mode',
+  'Check wind (max 24 mph / 10.7 m/s)',
+  'Hover at 2m for 10s -- check stability'
+];
+
+let checkState = JSON.parse(localStorage.getItem('fc_checklist') || '[]');
+if (checkState.length !== CHECKLIST.length) checkState = new Array(CHECKLIST.length).fill(false);
+
+function renderChecklist() {
+  const container = document.getElementById('checklist-items');
+  const done = checkState.filter(Boolean).length;
+  document.getElementById('cl-progress-text').textContent = done + ' / ' + CHECKLIST.length;
+  document.getElementById('cl-progress-bar').style.width = Math.round((done / CHECKLIST.length) * 100) + '%';
+
+  container.innerHTML = CHECKLIST.map((item, i) => {
+    return '<div class="checklist-item' + (checkState[i] ? ' done' : '') + '" onclick="toggleCheck(' + i + ')">' +
+      '<div class="check-box"></div>' +
+      '<div class="check-text">' + (i + 1) + '. ' + item + '</div></div>';
+  }).join('');
+}
+
+function toggleCheck(i) {
+  checkState[i] = !checkState[i];
+  localStorage.setItem('fc_checklist', JSON.stringify(checkState));
+  renderChecklist();
+}
+
+function resetChecklist() {
+  checkState = new Array(CHECKLIST.length).fill(false);
+  localStorage.setItem('fc_checklist', JSON.stringify(checkState));
+  renderChecklist();
+}
+
+renderChecklist();
+
+/* ==== SERVICE WORKER ==== */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
